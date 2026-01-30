@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+  <head>
+    <title>BotMan Chatbot</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body {
+        font-family: sans-serif;
+        background-color: #f0f0f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        margin: 0;
+      }
+      .container {
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>BotMan Chatbot Demo</h1>
+      <p>Click the chat icon in the bottom right to start.</p>
+    </div>
+
+    <script>
+      var botmanWidget = {
+        aboutText: "Write on github",
+        introMessage:
+          "Hi! I'm a BotMan chatbot. Type 'hi' or 'help' to get started.",
+        chatServer: "index.php",
+        frameEndpoint: 'chat_frame.html',
+        title: "My Chatbot",
+        mainColor: "#408591",
+        bubbleBackground: "#408591",
+        aboutLink: "https://botman.io",
+      };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/botman-web-widget@0/build/js/widget.js"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "require": {
+    "botman/botman": "^2.0",
+    "botman/driver-web": "^1.0"
+  }
+}
