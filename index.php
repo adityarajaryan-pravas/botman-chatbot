@@ -75,6 +75,12 @@ use BotMan\BotMan\BotManFactory;
 use BotMan\BotMan\Drivers\DriverManager;
 use BotMan\BotMan\Messages\Outgoing\Question;
 use BotMan\BotMan\Messages\Outgoing\Actions\Button;
+use BotMan\BotMan\Messages\Outgoing\OutgoingMessage;
+use BotMan\BotMan\Messages\Attachments\Image;
+use BotMan\BotMan\Messages\Attachments\Video;
+use BotMan\BotMan\Messages\Attachments\Audio;
+use BotMan\BotMan\Messages\Attachments\File;
+use BotMan\BotMan\Messages\Attachments\Location;
 
 // =============================================================================
 // BotMan Configuration
@@ -123,13 +129,24 @@ $botman->hears('help|commands|menu', function (BotMan $bot): void {
         "👋 Greetings: hi, hello, hey\n" .
         "❓ Help: help, commands, menu\n" .
         "ℹ️ About: about, info\n" .
-        "👋 Goodbye: bye, goodbye, see you";
+        "👋 Goodbye: bye, goodbye, see you\n\n" .
+        "📎 Attachments:\n" .
+        "🖼️ image - Show an image\n" .
+        "🎬 video - Play a video\n" .
+        "🎵 audio - Play audio\n" .
+        "📄 file - Download a file\n" .
+        "📍 location - Show location\n\n" .
+        "⚡ Interactive:\n" .
+        "🎯 buttons - Button menu demo\n" .
+        "🧠 quiz - Take a trivia quiz\n" .
+        "⏳ typing - See typing indicator\n" .
+        "📨 multi - Multiple messages";
 
     $question = Question::create($helpMessage)
         ->addButtons([
-            Button::create('Say Hi')->value('hi'),
-            Button::create('About Me')->value('about'),
-            Button::create('Goodbye')->value('bye'),
+            Button::create('🎯 Buttons Demo')->value('buttons'),
+            Button::create('🧠 Quiz Me!')->value('quiz'),
+            Button::create('�️ Image')->value('image'),
         ]);
 
     $bot->reply($question);
@@ -165,6 +182,119 @@ $botman->hears('bye|goodbye|see you|cya', function (BotMan $bot): void {
  */
 $botman->hears('thanks|thank you|thx', function (BotMan $bot): void {
     $bot->reply("You're welcome! 😊 Is there anything else I can help with?");
+});
+
+/**
+ * Image attachment demo
+ */
+$botman->hears('image|picture|photo|show image', function (BotMan $bot): void {
+    // Using a working public image (the old botman.io URL redirects to docs)
+    $attachment = new Image('https://botman.io/img/botman.png');
+    $message = OutgoingMessage::create('Here\'s the BotMan logo! 🤖')
+        ->withAttachment($attachment);
+    $bot->reply($message);
+});
+
+/**
+ * Video attachment demo
+ */
+$botman->hears('video|show video|play video', function (BotMan $bot): void {
+    $attachment = new Video('https://www.w3schools.com/html/mov_bbb.mp4');
+    $message = OutgoingMessage::create('Check out this video! 🎬')
+        ->withAttachment($attachment);
+    $bot->reply($message);
+});
+
+/**
+ * Audio attachment demo
+ */
+$botman->hears('audio|music|play audio|sound', function (BotMan $bot): void {
+    $attachment = new Audio('https://www.w3schools.com/html/horse.mp3');
+    $message = OutgoingMessage::create('Listen to this audio clip! 🎵')
+        ->withAttachment($attachment);
+    $bot->reply($message);
+});
+
+/**
+ * File attachment demo
+ */
+$botman->hears('file|document|download|send file', function (BotMan $bot): void {
+    $attachment = new File('https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf');
+    $message = OutgoingMessage::create('Here\'s a sample PDF document! 📄')
+        ->withAttachment($attachment);
+    $bot->reply($message);
+});
+
+/**
+ * Location attachment demo
+ */
+$botman->hears('location|where|map|gps', function (BotMan $bot): void {
+    // Coordinates for San Francisco
+    $attachment = new Location(37.7749, -122.4194);
+    $message = OutgoingMessage::create('Here\'s a location - San Francisco! 📍')
+        ->withAttachment($attachment);
+    $bot->reply($message);
+});
+
+/**
+ * Typing indicator demo
+ */
+$botman->hears('typing|think|thinking', function (BotMan $bot): void {
+    $bot->typesAndWaits(2);
+    $bot->reply('I was thinking... and here\'s my response! 💭');
+});
+
+/**
+ * Multi-message demo
+ */
+$botman->hears('multi|multiple|many', function (BotMan $bot): void {
+    $bot->reply('This is the first message! 1️⃣');
+    $bot->reply('Here comes the second one! 2️⃣');
+    $bot->reply('And finally, the third! 3️⃣');
+});
+
+/**
+ * Buttons demo - simulates Facebook Button Template style
+ */
+$botman->hears('buttons|menu demo|show buttons', function (BotMan $bot): void {
+    $question = Question::create("🎯 Choose an action below:\n\nThis demonstrates interactive buttons similar to Facebook Button Templates!")
+        ->addButtons([
+            Button::create('🖼️ Show Image')->value('image'),
+            Button::create('🎬 Play Video')->value('video'),
+            Button::create('🎵 Play Audio')->value('audio'),
+            Button::create('📍 Show Location')->value('location'),
+            Button::create('📄 Get File')->value('file'),
+        ]);
+    $bot->reply($question);
+});
+
+/**
+ * Quiz demo - interactive question flow
+ */
+$botman->hears('quiz|trivia|game', function (BotMan $bot): void {
+    $question = Question::create("🧠 Pop Quiz Time!\n\nWhat is BotMan?")
+        ->addButtons([
+            Button::create('A PHP Chatbot Framework')->value('correct'),
+            Button::create('A JavaScript Library')->value('wrong'),
+            Button::create('A Database System')->value('wrong'),
+        ]);
+    $bot->reply($question);
+});
+
+/**
+ * Quiz answer handlers
+ */
+$botman->hears('correct', function (BotMan $bot): void {
+    $bot->reply('🎉 Correct! BotMan is indeed a PHP chatbot framework. Well done!');
+});
+
+$botman->hears('wrong', function (BotMan $bot): void {
+    $question = Question::create('❌ Not quite! BotMan is a PHP chatbot framework.\n\nWant to try another quiz?')
+        ->addButtons([
+            Button::create('Yes, quiz me!')->value('quiz'),
+            Button::create('No thanks')->value('bye'),
+        ]);
+    $bot->reply($question);
 });
 
 /**
