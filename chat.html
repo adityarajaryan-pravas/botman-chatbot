@@ -1,43 +1,180 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
-    <title>BotMan Chatbot</title>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BotMan Chatbot - Interactive AI Assistant</title>
+    <meta name="description" content="Chat with our AI-powered assistant. Get instant help and answers to your questions." />
+    <meta name="robots" content="index, follow" />
+    
+    <!-- Open Graph / Social Media -->
+    <meta property="og:title" content="BotMan Chatbot" />
+    <meta property="og:description" content="Chat with our AI-powered assistant" />
+    <meta property="og:type" content="website" />
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>" />
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    
     <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
       body {
-        font-family: sans-serif;
-        background-color: #f0f0f0;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        min-height: 100vh;
         display: flex;
         align-items: center;
         justify-content: center;
-        height: 100vh;
-        margin: 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
       }
+
       .container {
         text-align: center;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        padding: 60px 40px;
+        border-radius: 24px;
+        box-shadow: 
+          0 25px 50px -12px rgba(0, 0, 0, 0.25),
+          0 0 0 1px rgba(255, 255, 255, 0.1);
+        max-width: 500px;
+        width: 100%;
+        animation: fadeInUp 0.6s ease-out;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .logo {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        animation: bounce 2s ease-in-out infinite;
+      }
+
+      @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+      }
+
+      h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 12px;
+        letter-spacing: -0.02em;
+      }
+
+      p {
+        font-size: 1.1rem;
+        color: #64748b;
+        line-height: 1.6;
+        margin-bottom: 30px;
+      }
+
+      .features {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 20px;
+      }
+
+      .feature-tag {
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        color: #0369a1;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        border: 1px solid #bae6fd;
+      }
+
+      .pulse-hint {
+        margin-top: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        color: #94a3b8;
+        font-size: 0.9rem;
+      }
+
+      .pulse-dot {
+        width: 12px;
+        height: 12px;
+        background: #6366f1;
+        border-radius: 50%;
+        animation: pulse 2s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.5; transform: scale(1.2); }
+      }
+
+      @media (max-width: 480px) {
+        .container {
+          padding: 40px 24px;
+        }
+        h1 {
+          font-size: 1.5rem;
+        }
+        p {
+          font-size: 1rem;
+        }
       }
     </style>
   </head>
   <body>
-    <div class="container">
-      <h1>BotMan Chatbot Demo</h1>
-      <p>Click the chat icon in the bottom right to start.</p>
-    </div>
+    <main class="container" role="main">
+      <div class="logo" aria-hidden="true">🤖</div>
+      <h1>BotMan Chatbot</h1>
+      <p>Your intelligent AI assistant is ready to help. Click the chat icon in the bottom right corner to start a conversation.</p>
+      
+      <div class="features" role="list" aria-label="Available features">
+        <span class="feature-tag" role="listitem">💬 Natural Conversations</span>
+        <span class="feature-tag" role="listitem">⚡ Instant Responses</span>
+        <span class="feature-tag" role="listitem">🎯 Helpful Commands</span>
+      </div>
+
+      <div class="pulse-hint" aria-label="Chat available indicator">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>Chat is ready</span>
+      </div>
+    </main>
 
     <script>
       var botmanWidget = {
-        aboutText: "Write on github",
-        introMessage:
-          "Hi! I'm a BotMan chatbot. Type 'hi' or 'help' to get started.",
+        title: "BotMan Assistant",
+        introMessage: "Hi! 👋 I'm your friendly chatbot. Type 'hi' or 'help' to get started.",
+        placeholderText: "Type your message...",
         chatServer: "index.php",
-        frameEndpoint: 'chat_frame.html',
-        title: "My Chatbot",
-        mainColor: "#408591",
-        bubbleBackground: "#408591",
+        frameEndpoint: "chat_frame.html",
+        mainColor: "#6366f1",
+        bubbleBackground: "#6366f1",
+        aboutText: "Powered by BotMan",
         aboutLink: "https://botman.io",
+        desktopHeight: 450,
+        desktopWidth: 380,
       };
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/botman-web-widget@0/build/js/widget.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/botman-web-widget@0/build/js/widget.js" defer></script>
   </body>
 </html>

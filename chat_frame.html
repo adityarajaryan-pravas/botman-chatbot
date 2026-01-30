@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html style="height: 100%; margin: 0; padding: 0;">
+<html lang="en" style="height: 100%; margin: 0; padding: 0;">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -13,11 +13,11 @@
             height: 100%;
             margin: 0;
             padding: 0;
-            overflow: hidden; /* Prevent body scrolling, we want internal scroll */
+            overflow: hidden;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
         }
 
-        /* Root Container Override - CRITICAL: Must have fixed height */
+        /* Root Container */
         #botmanChatRoot {
             position: absolute;
             top: 0;
@@ -32,8 +32,8 @@
         /* Message Area Wrapper */
         #messageArea {
             flex: 1;
-            overflow: hidden; /* Important for child scroll */
-            min-height: 0; /* Critical for flex children to shrink */
+            overflow: hidden;
+            min-height: 0;
         }
 
         /* Chat Area (Message List) */
@@ -42,7 +42,7 @@
             padding: 20px;
             margin: 0;
             height: 100%;
-            overflow-y: auto !important; /* Enable scrolling */
+            overflow-y: auto !important;
             scroll-behavior: smooth;
             display: flex;
             flex-direction: column;
@@ -63,6 +63,9 @@
             background-color: #cbd5e1;
             border-radius: 20px;
         }
+        ol.chat::-webkit-scrollbar-thumb:hover {
+            background-color: #94a3b8;
+        }
 
         /* Message Items */
         ol.chat li {
@@ -74,7 +77,19 @@
             padding: 0;
             margin: 0;
             background: transparent !important;
-            flex-shrink: 0; /* Prevent messages from shrinking */
+            flex-shrink: 0;
+            animation: messageSlide 0.3s ease-out;
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         /* Message Bubbles */
@@ -85,6 +100,12 @@
             border-radius: 18px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.05);
             max-width: 100%;
+            transition: transform 0.2s ease;
+            white-space: pre-wrap; /* Preserve newlines from bot responses */
+        }
+
+        .msg:hover {
+            transform: scale(1.01);
         }
 
         /* Timestamp Styling */
@@ -142,6 +163,7 @@
             background: #ffffff;
             outline: none;
             color: #334155;
+            transition: background 0.2s ease;
         }
 
         input.textarea::placeholder {
@@ -157,42 +179,139 @@
             display: none !important;
         }
         
-        /* Loading Dots */
-        .loading-dots {
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 12px 16px;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: #94a3b8;
+            border-radius: 50%;
+            animation: typingBounce 1.4s ease-in-out infinite;
+        }
+
+        .typing-indicator span:nth-child(1) { animation-delay: 0s; }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingBounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-8px); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #94a3b8;
             text-align: center;
-            width: 100%;
+            padding: 20px;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 12px;
+        }
+
+        /* Quick Reply Buttons (BotMan) */
+        .msg .btn {
+            display: inline-block;
+            padding: 8px 18px;
+            margin: 6px 6px 0 0;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: inherit;
+            color: #3b82f6;
+            background: #ffffff;
+            border: 1.5px solid #3b82f6;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .msg .btn:hover {
+            background: #3b82f6;
+            color: #ffffff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .msg .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 6px rgba(59, 130, 246, 0.2);
         }
     </style>
 </head>
 <body>
     <script src="https://cdn.jsdelivr.net/npm/botman-web-widget@0/build/js/chat.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const scrollToBottom = () => {
-                const chatList = document.querySelector('ol.chat');
-                if (chatList) {
-                    requestAnimationFrame(() => {
+        (function() {
+            'use strict';
+
+            /**
+             * Scrolls the chat list to the bottom
+             * @param {Element} chatList - The chat list element
+             */
+            function scrollToBottom(chatList) {
+                if (!chatList) return;
+                
+                try {
+                    requestAnimationFrame(function() {
                         chatList.scrollTop = chatList.scrollHeight;
                     });
+                } catch (error) {
+                    console.warn('Scroll error:', error);
                 }
-            };
+            }
 
-            const observer = new MutationObserver(function(mutations) {
-                const chatList = document.querySelector('ol.chat');
-                if (chatList) {
-                    scrollToBottom();
+            /**
+             * Initializes the chat observers
+             */
+            function initChat() {
+                var observer = new MutationObserver(function(mutations) {
+                    var chatList = document.querySelector('ol.chat');
                     
-                    const listObserver = new MutationObserver(function() {
-                        scrollToBottom();
-                    });
-                    listObserver.observe(chatList, { childList: true, subtree: true });
-                    
-                    observer.disconnect();
-                }
-            });
-            
-            observer.observe(document.body, { childList: true, subtree: true });
-        });
+                    if (chatList) {
+                        scrollToBottom(chatList);
+                        
+                        // Observe new messages
+                        var listObserver = new MutationObserver(function() {
+                            scrollToBottom(chatList);
+                        });
+                        
+                        listObserver.observe(chatList, { 
+                            childList: true, 
+                            subtree: true 
+                        });
+                        
+                        // Disconnect initial observer
+                        observer.disconnect();
+                    }
+                });
+                
+                observer.observe(document.body, { 
+                    childList: true, 
+                    subtree: true 
+                });
+            }
+
+            // Initialize when DOM is ready
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initChat);
+            } else {
+                initChat();
+            }
+        })();
     </script>
 </body>
 </html>
